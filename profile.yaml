@@ -1,0 +1,101 @@
+# network profile template
+# example only, replace endpoints with your own
+# demo: https://example.com/subscription/demo.yaml
+# demo2: https://example.org/profile/test.yaml
+
+mixed-port: 7890
+ipv6: false
+allow-lan: false
+mode: rule
+log-level: warning
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+    - 'localhost.ptlogin2.qq.com'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    'geosite:cn,private':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    'geosite:geolocation-!cn':
+      - https://cloudflare-dns.com/dns-query
+      - https://dns.google/dns-query
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+# endpoints
+proxy-providers:
+  node-a:
+    type: http
+    url: "https://sub\u002emaflya\u002ecom/"
+    interval: 3600
+    path: ./providers/node-a.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+  node-b:
+    type: http
+    url: "https://nodes\u002eudptoos\u002ecom/subscriptions/clash\u002eyaml"
+    interval: 3600
+    path: ./providers/node-b.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 300
+
+proxy-groups:
+  # 主组：手动选，或选下面的自动测速
+  - name: PROXY
+    type: select
+    proxies:
+      - AUTO
+      - DIRECT
+    use:
+      - node-a
+      - node-b
+  # 自动组：两个订阅全部节点一起测速，选最快的
+  - name: AUTO
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    use:
+      - node-a
+      - node-b
+
+rules:
+  - GEOIP,private,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - GEOSITE,category-ads-all,REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY
