@@ -1,101 +1,59 @@
-# network profile template
-# example only, replace endpoints with your own
-# demo: https://example.com/subscription/demo.yaml
-# demo2: https://example.org/profile/test.yaml
-
-mixed-port: 7890
-ipv6: false
-allow-lan: false
-mode: rule
-log-level: warning
-unified-delay: true
-tcp-concurrent: true
-
-dns:
-  enable: true
-  ipv6: false
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter:
-    - '*.lan'
-    - '*.local'
-    - '+.msftconnecttest.com'
-    - '+.msftncsi.com'
-    - 'localhost.ptlogin2.qq.com'
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-  proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-  nameserver-policy:
-    'geosite:cn,private':
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
-    'geosite:geolocation-!cn':
-      - https://cloudflare-dns.com/dns-query
-      - https://dns.google/dns-query
-
-sniffer:
-  enable: true
-  parse-pure-ip: true
-  sniff:
-    HTTP:
-      ports: [80, 8080-8880]
-    TLS:
-      ports: [443, 8443]
-    QUIC:
-      ports: [443, 8443]
-
-# endpoints
-proxy-providers:
-  node-a:
-    type: http
-    url: "https://sub\u002emaflya\u002ecom/"
-    interval: 3600
-    path: ./providers/node-a.yaml
-    health-check:
-      enable: true
-      url: http://www.gstatic.com/generate_204
-      interval: 300
-  node-b:
-    type: http
-    url: "https://nodes\u002eudptoos\u002ecom/subscriptions/clash\u002eyaml"
-    interval: 3600
-    path: ./providers/node-b.yaml
-    health-check:
-      enable: true
-      url: http://www.gstatic.com/generate_204
-      interval: 300
-
-proxy-groups:
-  # 主组：手动选，或选下面的自动测速
-  - name: PROXY
-    type: select
-    proxies:
-      - AUTO
-      - DIRECT
-    use:
-      - node-a
-      - node-b
-  # 自动组：两个订阅全部节点一起测速，选最快的
-  - name: AUTO
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    use:
-      - node-a
-      - node-b
-
-rules:
-  - GEOIP,private,DIRECT,no-resolve
-  - DOMAIN-SUFFIX,local,DIRECT
-  - DOMAIN-SUFFIX,lan,DIRECT
-  - GEOSITE,category-ads-all,REJECT
-  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
-  - GEOSITE,cn,DIRECT
-  - GEOIP,CN,DIRECT
-  - MATCH,PROXY
+-----BEGIN AGE ENCRYPTED FILE-----
+YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1MTRCSWRLU1pBRlR5dlhV
+MklZalRlbzM4UHY3bnZZMWZndGdJeGltL3cwCkZaODA1WndxL0pzenpzY0xRbkVp
+T0RQeE10ZjdmSXM4ZHU5VEFLL1J2aUEKLT4gI3NkLWdyZWFzZQpMeE14VkVyK3Mz
+QmM4RWJsZTFCUzhDUW1ZMGpuSHdqYwotLS0gUzZzVGpNRU1uc3crNFRwazJHNDNz
+VGFCdmdlRkNFSS93a2RJSW1yRDAvawryjuSbiWllkWOHwcX1JA+4V57wR9NGZgES
+BuGQYK97WCVoyBLKBz8K47tU1bR99RvuBO+XFcDa4honHInVoYGnJBY8EdbbejyX
+scLWFdeSH5QGVTqyBiHfUYG/6bpYKP11yPWGW6plbX6fBlmNRpBpbveWYudZb2Gs
+n85saCb8NE/nM5P7sw3B+BLockDX8jWkl4F/s5fxpcJMn5cJenvS96WyrvAkGB8m
+qqbtaGd5gd7YiIlPFb547n7Q/NQVc82KNPiPLZgwG/tPwQfEU9U7BvyWJiP3UhCs
+rUspXp7VZQGdSReoXlw4/WGZCHHH8lt9t/R8i5eFg7i0rg3V7qb9p8f/8aNAUepa
+MMoxIXHBX8mIX04F3pKrHmH6unckQ2R6ovftKtCWacHSwXMop82jSQLoqx38Ina7
+Ej8s2PBR7PWaB5F+f/ESoQ2N2epHZkaCxua3uPq07Ugj+bXALk1XnJtUXKhcbMUa
+jyqGQ50gzq6EawDrgqpJXcUFqS6UZCrktLSfunb4vnmLl2wFVO7tmGhxksYynfyE
+MezrqAa3ylKJc0GODKyP05U6CfEe1KPErSnMjXt9QXsJE7ogygd2RMmWZa6vddFW
+FypgcyRITpEG41GbektwVcArk5G2JjASitbETzOGCwjlye0PB17x2OBvGVj1a+79
+jQRN0UAuXw73Pe66wvpTNpQtgphMSRHRX2KX9ZRimilSzNPRKyQu5GFv3BXpp4wW
+gQwyVgOdNUcCOjllyuwFHp+OlCIKnVqqgWnjJKv2pkjUv8YQv5bVuGsaszE6BEXU
+dkUzVqv/4vTR+CWD6ZDvWLf3Ou0Zb9DNaDZc4nXewVS1ZkiBJMd0XoMPeTxa+alg
+RQ+XU9ZWKUrriloJRmvl09G6vw5bErqiheAfx8ZY+R1A1izo/P2OVWD8/RtwjpBf
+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
+tAufSvd+G9tKBrNcKOZ9I17f5H6P
+-----END AGE ENCRYPTED FILE-----
